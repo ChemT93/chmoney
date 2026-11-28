@@ -132,7 +132,7 @@ details.cat .mini{padding:5px 0 5px 36px;color:var(--sub)}details.cat .mini:last
 #bs{position:fixed;inset:0;z-index:40}
 body.dragging #selbar,body.dragging nav,body.dragging header{pointer-events:none}
 .bs-back{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .2s}
-.bs-panel{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;background:var(--card);border-radius:18px 18px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+.bs-panel{position:absolute;left:0;right:0;bottom:var(--kb,0px);max-height:min(88vh,calc(100% - var(--kb,0px) - 24px));transition:bottom .12s ease-out;overflow-y:auto;background:var(--card);border-radius:18px 18px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom));animation:up .22s ease-out}
 .bs-grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 12px}
 .bs-title{font-size:18px;font-weight:700;margin:0 0 4px}.bs-sub{color:var(--sub);font-size:14px;margin:0 0 12px}
 .bs-list{background:var(--chip);border-radius:12px;padding:4px 12px;margin-bottom:6px}.bs-list .mini{font-size:14px}
@@ -768,6 +768,15 @@ function exitSel(){S.selMode=false;S.sel=new Set();updateSel()}
 // 바텀시트
 function openSheet(html){$('bsBody').innerHTML=html;$('bs').hidden=false;document.body.style.overflow='hidden'}
 function closeSheet(){$('bs').hidden=true;$('bsBody').innerHTML='';document.body.style.overflow=''}
+// 키보드가 올라오면 바텀시트를 키보드 위로 올림 (안드로이드는 키보드가 고정 위치 요소를 가림)
+function kbFit(){
+  const vv=window.visualViewport;if(!vv)return;
+  const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));
+  document.documentElement.style.setProperty('--kb',(kb>60?kb:0)+'px');   // 60px 이하는 주소창 등 작은 변화
+  const a=document.activeElement;
+  if(kb>60&&a&&$('bs').contains(a))setTimeout(()=>a.scrollIntoView({block:'nearest'}),130);
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit)}
 
 // 삭제 확인
 function askDelete(idx){
