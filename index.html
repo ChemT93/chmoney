@@ -138,7 +138,11 @@ body.dragging #selbar,body.dragging nav,body.dragging header{pointer-events:none
 .bs-list{background:var(--chip);border-radius:12px;padding:4px 12px;margin-bottom:6px}.bs-list .mini{font-size:14px}
 .bs-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:14px}.bs-btns button{border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:700}
 .bs-btns .no{background:var(--chip);color:var(--ink)}.bs-btns .yes{background:var(--acc);color:#fff}.bs-btns .danger{background:var(--exp);color:#fff}
-@keyframes up{from{transform:translateY(100%)}to{transform:none}}@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+/* 위쪽 카드형: 키보드·자동완성 막대가 닿지 않는 화면 위쪽에 뜸 (금액 하나 고칠 때) */
+#bs.top .bs-panel{top:calc(env(safe-area-inset-top) + 15vh);bottom:auto;left:16px;right:16px;max-height:calc(100% - 15vh - 24px);border-radius:18px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:pop .2s ease-out;transition:none}
+#bs.top .bs-grab{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(-12px) scale(.97)}to{opacity:1;transform:none}}@keyframes fade{from{opacity:0}to{opacity:1}}
 nav{z-index:10;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;background:none;color:var(--sub);padding:10px 0 12px;font-size:12px}
 nav button b{display:block;font-size:20px;line-height:1.2}
@@ -555,8 +559,9 @@ function openCellEdit(g,e){
   const fmt=v=>{const neg=/^\s*-/.test(v),n=String(v).replace(/[^\d]/g,'');return (neg?'-':'')+(n?Number(n).toLocaleString('ko-KR'):'')};
   openSheet(`<div class="bs-title">${esc(label)}</div>
     <div class="amount"><input id="ce-amt" inputmode="numeric" value="${fmt(old)}" autocomplete="off"><span>원</span></div>
-    <div class="bs-btns"><button class="no" onclick="closeSheet()">취소</button><button class="yes" id="ce-save">저장</button></div>`);
+    <div class="bs-btns"><button class="no" onclick="closeSheet()">취소</button><button class="yes" id="ce-save">저장</button></div>`,true);
   const inp=$('ce-amt');inp.addEventListener('input',()=>inp.value=fmt(inp.value));
+  enterSaves(['ce-amt'],'ce-save');
   setTimeout(()=>{inp.focus();inp.select()},60);
   $('ce-save').onclick=async()=>{
     const raw=inp.value.replace(/[^\d-]/g,'');
@@ -766,8 +771,11 @@ function selAll(){const n=S.listData.entries.length;S.sel=S.sel.size===n?new Set
 function exitSel(){S.selMode=false;S.sel=new Set();updateSel()}
 
 // 바텀시트
-function openSheet(html){$('bsBody').innerHTML=html;$('bs').hidden=false;document.body.style.overflow='hidden'}
-function closeSheet(){$('bs').hidden=true;$('bsBody').innerHTML='';document.body.style.overflow=''}
+function openSheet(html,top){$('bsBody').innerHTML=html;$('bs').classList.toggle('top',!!top);$('bs').hidden=false;document.body.style.overflow='hidden'}
+function closeSheet(){$('bs').hidden=true;$('bs').classList.remove('top');$('bsBody').innerHTML='';document.body.style.overflow=''}
+// 키보드의 이동(완료) 키를 누르면 저장 버튼을 누른 것과 같게
+const enterSaves=(ids,btn)=>ids.forEach(id=>{const el=$(id);if(!el)return;el.setAttribute('enterkeyhint','done');
+  el.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();el.blur();$(btn).click()}})});
 // 키보드가 올라오면 바텀시트를 키보드 위로 올림 (안드로이드는 키보드가 고정 위치 요소를 가림)
 function kbFit(){
   const vv=window.visualViewport;if(!vv)return;
@@ -810,6 +818,7 @@ function openEdit(e){
   $('ed-k-income').onclick=()=>{if(E.kind!=='income'){E.kind='income';E.cat='';E.sub='';E.pay='';E.owner='';renderEdit()}};
   $('ed-amt').addEventListener('input',ev=>{const n=ev.target.value.replace(/[^\d]/g,'');ev.target.value=n?Number(n).toLocaleString('ko-KR'):''});
   $('ed-save').onclick=saveEdit;
+  enterSaves(['ed-amt','ed-memo'],'ed-save');
   renderEdit();
 }
 const withCur=(list,v)=>v&&!list.includes(v)?[v,...list]:list;   // 목록에 없는 예전 값도 보이게
