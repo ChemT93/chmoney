@@ -348,7 +348,7 @@ function chips(el,items,cur,onPick){
   [...el.children].forEach((b,i)=>b.onclick=()=>onPick(items[i]===cur?'':items[i]));
 }
 const EMOJI={저축:'🪙',부동산:'🏠',대출:'🏦',보험료:'🛡️',공과금:'💡',교통비:'🚗',식비:'🍚',생활비:'🛒',건강관리:'💊',문화생활:'🎬',안경렌즈:'👓',경조사:'💐',육아:'🍼',용돈:'💵',
-  급여:'💼',부수입:'💰',명절휴가비:'🎁',성과급:'🏆',연가보상비:'🌴',금융소득:'📈',연말정산:'🧾',비상금지원:'🆘',이월금:'🔁',비상금:'🧰'};
+  급여:'💼',부수입:'💰',명절휴가비:'🎁',성과급:'🏆',연가보상비:'🌴',금융소득:'📈',연말정산:'🧾',비상금지원:'🆘',이월금:'🔁',보험금:'☂️',비상금:'🧰'};
 function tiles(el,items,cur,onPick){
   el.innerHTML=items.map(x=>`<button class="${x===cur?'on':''}"><span class="e">${EMOJI[x]||'🏷️'}</span><span>${esc(x)}</span></button>`).join('');
   [...el.children].forEach((b,i)=>b.onclick=()=>onPick(items[i]===cur?'':items[i]));
