@@ -926,7 +926,13 @@ async function boot(){
   }
 }
 boot();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// 새 버전이 오면 입력 중이 아닐 때 바로 새로 불러와, '한 번 더 껐다 켜기' 없이 적용합니다.
+if('serviceWorker' in navigator){
+  const SW=navigator.serviceWorker,had=!!SW.controller;let upd=false;
+  const apply=()=>{if(upd&&!$('amt').value&&!$('memo').value&&$('bs').hidden&&!S.busy)location.reload()};
+  SW.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{});else apply()})).catch(()=>{});
+  SW.addEventListener('controllerchange',()=>{if(had){upd=true;apply()}});
+}
 </script>
 </body>
 </html>
