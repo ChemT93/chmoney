@@ -51,7 +51,7 @@ main{padding:0 16px}
 .seg button{border:0;background:none;padding:10px;border-radius:8px;font-size:16px;color:var(--sub);font-weight:600}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 /* 지출/수입 선택: 저장 버튼과 같은 색(지출 파랑, 수입 초록)을 어두운 톤으로 */
-#k-expense.on,#ed-k-expense.on{background:color-mix(in srgb,var(--acc) 34%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 70%,transparent)}
+#k-expense.on,#ed-k-expense.on{background:color-mix(in srgb,var(--exp) 34%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--exp) 70%,transparent)}
 #k-income.on,#ed-k-income.on{background:color-mix(in srgb,var(--inc) 34%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--inc) 70%,transparent)}
 .amount{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid var(--line);margin-bottom:14px}
 .amount input{flex:1;border:0;background:none;color:var(--ink);font-size:32px;font-weight:700;padding:6px 0;min-width:0;outline:none}
@@ -389,7 +389,7 @@ function renderPay(open){
   sel.onchange=()=>{S.pay=sel.value;if(S.pay){store.set('pay_'+S.kind,S.pay);store.set('pay_'+S.kind+'_'+S.owner,S.pay)}renderPay()};
   if(open&&!sel.hidden){sel.focus();try{sel.showPicker()}catch(e){}}
 }
-function setKind(k){S.kind=k;S.cat='';S.sub='';const p=store.get('pay_'+k);S.pay=p&&(S.boot.pays[k]||[]).includes(p)?p:'';S.owner=S.pay?ownerOf(S.pay):'';$('k-expense').classList.toggle('on',k==='expense');$('k-income').classList.toggle('on',k==='income');$('save').style.background=k==='income'?'var(--inc)':'var(--acc)';renderForm()}
+function setKind(k){S.kind=k;S.cat='';S.sub='';const p=store.get('pay_'+k);S.pay=p&&(S.boot.pays[k]||[]).includes(p)?p:'';S.owner=S.pay?ownerOf(S.pay):'';$('k-expense').classList.toggle('on',k==='expense');$('k-income').classList.toggle('on',k==='income');$('save').style.background=k==='income'?'var(--inc)':'var(--exp)';renderForm()}
 $('amt').addEventListener('input',e=>{const n=e.target.value.replace(/[^\d]/g,'');e.target.value=n?Number(n).toLocaleString('ko-KR'):''});
 
 async function save(){
@@ -400,7 +400,7 @@ async function save(){
   const btn=$('save');btn.disabled=true;btn.textContent='저장 중…';
   try{
     const r=await call('addEntry',{kind:S.kind,amount,cat:S.cat,sub:S.sub,memo:$('memo').value.trim(),pay:S.pay,date:$('date').value||today()});
-    toast(`저장했어요 · ${r.sheet} ${r.row}행`,S.kind==='income'?'var(--inc)':'var(--acc)');
+    toast(`저장했어요 · ${r.sheet} ${r.row}행`,S.kind==='income'?'var(--inc)':'var(--exp)');
     $('amt').value='';$('memo').value='';S.sub='';renderForm();
     S.cache={};
   }catch(e){toast(e.message||'저장하지 못했어요')}
