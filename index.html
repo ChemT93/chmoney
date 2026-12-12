@@ -50,6 +50,9 @@ main{padding:0 16px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border-radius:10px;padding:3px;margin-bottom:14px}
 .seg button{border:0;background:none;padding:10px;border-radius:8px;font-size:16px;color:var(--sub);font-weight:600}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+/* 지출/수입 선택: 저장 버튼과 같은 색(지출 파랑, 수입 초록)을 어두운 톤으로 */
+#k-expense.on,#ed-k-expense.on{background:color-mix(in srgb,var(--acc) 34%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 70%,transparent)}
+#k-income.on,#ed-k-income.on{background:color-mix(in srgb,var(--inc) 34%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--inc) 70%,transparent)}
 .amount{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid var(--line);margin-bottom:14px}
 .amount input{flex:1;border:0;background:none;color:var(--ink);font-size:32px;font-weight:700;padding:6px 0;min-width:0;outline:none}
 .amount span{color:var(--sub);font-size:18px}
