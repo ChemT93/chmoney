@@ -59,15 +59,15 @@ main{padding:0 16px}
 label{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:14px}
-.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button.on{background:var(--kc,var(--acc));border-color:var(--kc,var(--acc));color:#fff}
 [hidden]{display:none!important}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .grid button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:14px;height:74px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;white-space:nowrap;overflow:hidden}
 .grid button .e{font-size:26px;line-height:1;height:30px;display:flex;align-items:center;justify-content:center}.grid button .e svg{display:block}
-.grid button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.grid button.on{background:var(--kc,var(--acc));border-color:var(--kc,var(--acc));color:#fff;font-weight:700}
 .owners{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .owners button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:12px;padding:12px 0;font-size:15px;font-weight:600}
-.owners button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.owners button.on{background:var(--kc,var(--acc));border-color:var(--kc,var(--acc));color:#fff}
 select{width:100%;margin-top:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:12px;font-size:16px}
 input[type=text],input[type=date],input[type=password]{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px;font-size:16px}
 .primary{width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;color:#fff;background:var(--acc);margin-top:18px}
@@ -389,7 +389,7 @@ function renderPay(open){
   sel.onchange=()=>{S.pay=sel.value;if(S.pay){store.set('pay_'+S.kind,S.pay);store.set('pay_'+S.kind+'_'+S.owner,S.pay)}renderPay()};
   if(open&&!sel.hidden){sel.focus();try{sel.showPicker()}catch(e){}}
 }
-function setKind(k){S.kind=k;S.cat='';S.sub='';const p=store.get('pay_'+k);S.pay=p&&(S.boot.pays[k]||[]).includes(p)?p:'';S.owner=S.pay?ownerOf(S.pay):'';$('k-expense').classList.toggle('on',k==='expense');$('k-income').classList.toggle('on',k==='income');$('save').style.background=k==='income'?'var(--inc)':'var(--exp)';renderForm()}
+function setKind(k){S.kind=k;S.cat='';S.sub='';const p=store.get('pay_'+k);S.pay=p&&(S.boot.pays[k]||[]).includes(p)?p:'';S.owner=S.pay?ownerOf(S.pay):'';$('k-expense').classList.toggle('on',k==='expense');$('k-income').classList.toggle('on',k==='income');$('v-add').style.setProperty('--kc',k==='income'?'var(--inc)':'var(--exp)');$('save').style.background='var(--kc)';renderForm()}
 $('amt').addEventListener('input',e=>{const n=e.target.value.replace(/[^\d]/g,'');e.target.value=n?Number(n).toLocaleString('ko-KR'):''});
 
 async function save(){
@@ -775,7 +775,7 @@ function exitSel(){S.selMode=false;S.sel=new Set();updateSel()}
 
 // 바텀시트
 function openSheet(html,top){$('bsBody').innerHTML=html;$('bs').classList.toggle('top',!!top);$('bs').hidden=false;document.body.style.overflow='hidden'}
-function closeSheet(){$('bs').hidden=true;$('bs').classList.remove('top');$('bsBody').innerHTML='';document.body.style.overflow=''}
+function closeSheet(){$('bs').hidden=true;$('bs').classList.remove('top');$('bsBody').innerHTML='';$('bsBody').style.removeProperty('--kc');document.body.style.overflow=''}
 // 키보드의 이동(완료) 키를 누르면 저장 버튼을 누른 것과 같게
 const enterSaves=(ids,btn)=>ids.forEach(id=>{const el=$(id);if(!el)return;el.setAttribute('enterkeyhint','done');
   el.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();el.blur();$(btn).click()}})});
@@ -826,6 +826,7 @@ function openEdit(e){
 }
 const withCur=(list,v)=>v&&!list.includes(v)?[v,...list]:list;   // 목록에 없는 예전 값도 보이게
 function renderEdit(){
+  $('bsBody').style.setProperty('--kc',E.kind==='income'?'var(--inc)':'var(--exp)');
   $('ed-k-expense').classList.toggle('on',E.kind==='expense');$('ed-k-income').classList.toggle('on',E.kind==='income');
   tiles($('ed-cats'),withCur(S.boot.cats[E.kind]||[],E.cat),E.cat,v=>{E.cat=v;E.sub='';renderEdit()});
   const subs=withCur(S.boot.subs[E.cat]||[],E.sub);$('ed-subWrap').hidden=!subs.length;
