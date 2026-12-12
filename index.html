@@ -927,6 +927,17 @@ async function boot(){
   }
 }
 boot();
+// 뒤로가기: 열린 창 닫기 → 다른 탭이면 빠른 입력으로 → 빠른 입력에서는 2초 안에 한 번 더 누르면 앱 종료
+let backT=0;const arm=()=>{if(!(history.state&&history.state.g))history.pushState({g:1},'')};
+arm();
+addEventListener('popstate',()=>{
+  clearTimeout(backT);
+  if(!$('bs').hidden){closeSheet();arm();return}
+  if(!$('ss').hidden){closeSide();arm();return}
+  if(S.selMode){exitSel();arm();return}
+  if(S.boot&&S.view&&S.view!=='add'){go('add');arm();return}
+  toast('한 번 더 누르면 닫혀요');backT=setTimeout(arm,2000);
+});
 // 새 버전이 오면 입력 중이 아닐 때 바로 새로 불러와, '한 번 더 껐다 켜기' 없이 적용합니다.
 if('serviceWorker' in navigator){
   const SW=navigator.serviceWorker,had=!!SW.controller;let upd=false;
